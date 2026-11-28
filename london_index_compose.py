@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 
 # GMT in winter, BST in summer. A fixed +1 offset stood here until 28
 # November 2026 and ran every live dateline an hour fast after the clocks
-# went back on 26 October.
+# went back on 25 October.
 LONDON_TZ = ZoneInfo('Europe/London')
 
 MAX_LINES = 4
