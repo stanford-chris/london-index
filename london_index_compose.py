@@ -16,9 +16,13 @@ Public API:
 """
 
 import re
-from datetime import date, datetime, timezone, timedelta
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
-LONDON_TZ = timezone(timedelta(hours=1))  # BST; fine for a first pass, no DST handling yet.
+# GMT in winter, BST in summer. A fixed +1 offset stood here until 28
+# November 2026 and ran every live dateline an hour fast after the clocks
+# went back on 26 October.
+LONDON_TZ = ZoneInfo('Europe/London')
 
 MAX_LINES = 4
 MAX_FOOTNOTE_CHARS = 140

@@ -272,7 +272,8 @@ class SunTimes(unittest.TestCase):
     def test_a_january_day_uses_gmt_not_a_fixed_utc_plus_one(self):
         # Confirms the ZoneInfo('Europe/London') pass-through actually
         # resolves GMT in winter rather than carrying BST's +1 year-round,
-        # unlike london_index_post.py's own hardcoded LONDON_TZ constant.
+        # the bug london_index_post.py and london_index_compose.py had until
+        # 28 November 2026.
         sunrise, sunset = W.sun_times(date(2026, 1, 5))
         self.assertEqual(sunrise, '8:05 a.m.')
         self.assertEqual(sunset, '4:06 p.m.')

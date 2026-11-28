@@ -24,7 +24,8 @@ import json
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone, timedelta
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 import london_index_card as card
@@ -38,7 +39,7 @@ LOCK = HERE / '.post.lock'
 HANDLE = 'london-index.bsky.social'
 KEYCHAIN_SERVICE = 'londonindex-bluesky'
 MAX_POST_CHARS = 280
-LONDON_TZ = timezone(timedelta(hours=1))
+LONDON_TZ = ZoneInfo('Europe/London')   # GMT or BST; see london_index_compose
 
 
 def keychain_password(account, service):
@@ -160,7 +161,7 @@ def main():
     except BlockingIOError:
         sys.exit('Another london_index_post run is in progress; bowing out.')
 
-    print(f'--- run at {datetime.now(LONDON_TZ):%Y-%m-%d %H:%M:%S} BST ---')
+    print(f'--- run at {datetime.now(LONDON_TZ):%Y-%m-%d %H:%M:%S %Z} ---')
 
     pool, errors = select_mod.build_pool(args.source)
     if errors:

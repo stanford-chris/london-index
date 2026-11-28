@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from datetime import datetime, timezone
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -105,6 +106,51 @@ class LoginRetry(unittest.TestCase):
                 raise ValueError('bad password')
         with self.assertRaises(ValueError):
             P.login_with_retry(Bad, 'h', 'p', sleep=lambda s: None)
+
+
+def _frozen_at(utc_instant):
+    """A datetime whose now(tz) returns one fixed UTC instant, converted."""
+    class Frozen(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return utc_instant.astimezone(tz) if tz else utc_instant
+    return Frozen
+
+
+class LondonTime(unittest.TestCase):
+    """Live datelines and the run log follow GMT and BST. Until 28 November
+    2026 both modules carried a fixed +1 offset, so after the clocks went
+    back on 26 October every live card read an hour fast: post
+    3n3cmqvlyc42h, made at 16:37 GMT on 27 November, said 5:37 p.m."""
+    LIVE = [{'period': None}]
+
+    def dateline_at(self, utc_instant):
+        with patch.object(P.compose_mod, 'datetime', _frozen_at(utc_instant)):
+            return P.compose_mod._dateline(self.LIVE)
+
+    def test_winter_dateline_is_gmt(self):
+        self.assertEqual(self.dateline_at(datetime(2026, 11, 27, 16, 37, tzinfo=timezone.utc)),
+                         '27 November at 4:37 p.m.')
+
+    def test_summer_dateline_is_bst(self):
+        self.assertEqual(self.dateline_at(datetime(2026, 7, 15, 16, 37, tzinfo=timezone.utc)),
+                         '15 July at 5:37 p.m.')
+
+    def test_dateline_either_side_of_the_october_change(self):
+        # 25 October 2026, 00:30 UTC: 01:30 BST; the clocks go back at 01:00 UTC.
+        self.assertEqual(self.dateline_at(datetime(2026, 10, 25, 0, 30, tzinfo=timezone.utc)),
+                         '25 October at 1:30 a.m.')
+        self.assertEqual(self.dateline_at(datetime(2026, 10, 25, 1, 30, tzinfo=timezone.utc)),
+                         '25 October at 1:30 a.m.')
+
+    def test_both_modules_share_europe_london(self):
+        for mod in (P, P.compose_mod):
+            self.assertEqual(str(mod.LONDON_TZ), 'Europe/London')
+
+    def test_run_log_label_follows_the_season(self):
+        for instant, label in ((datetime(2026, 11, 27, 16, 37, tzinfo=timezone.utc), '16:37:00 GMT'),
+                               (datetime(2026, 7, 15, 16, 37, tzinfo=timezone.utc), '17:37:00 BST')):
+            self.assertIn(label, f'{instant.astimezone(P.LONDON_TZ):%H:%M:%S %Z}')
 
 
 if __name__ == '__main__':
