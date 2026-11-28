@@ -103,7 +103,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import london_index_card as card
-from london_index_post import HANDLE, KEYCHAIN_SERVICE, MAX_POST_CHARS, keychain_password
+from london_index_post import HANDLE, MAX_POST_CHARS, bluesky_login
 from london_weather_post import LAT, LON, LONDON_TZ, WEATHER_EMOJI, fmt_c
 
 HERE = Path(__file__).parent
@@ -513,10 +513,8 @@ def main():
             print('\n(dry run — not posting)')
         return
 
-    password = keychain_password(HANDLE, KEYCHAIN_SERVICE)
-    from atproto import Client, client_utils, models
-    bsky = Client()
-    bsky.login(HANDLE, password)
+    from atproto import client_utils, models
+    bsky = bluesky_login()
 
     # Credit exactly the sources this card actually used — Environment
     # Agency only when a Rain row is actually on the card, matching this

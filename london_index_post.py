@@ -28,6 +28,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
 
+import bsky_session
 import london_index_card as card
 import london_index_compose as compose_mod
 import london_index_select as select_mod
@@ -38,6 +39,8 @@ CARD_LOG = HERE / 'card_history.jsonl'
 LOCK = HERE / '.post.lock'
 HANDLE = 'london-index.bsky.social'
 KEYCHAIN_SERVICE = 'londonindex-bluesky'
+# The saved Bluesky session (bsky_session.py), shared by every script here.
+SESSION_FILE = Path(__file__).resolve().parent / '.bsky_session'
 MAX_POST_CHARS = 280
 LONDON_TZ = ZoneInfo('Europe/London')   # GMT or BST; see london_index_compose
 
@@ -57,8 +60,7 @@ LOGIN_ATTEMPTS = 3
 LOGIN_DELAYS = (15, 45)   # seconds between attempts
 
 
-def login_with_retry(client_cls, handle, password, attempts=LOGIN_ATTEMPTS, delays=LOGIN_DELAYS,
-                     sleep=time.sleep):
+def login_with_retry(connect, attempts=LOGIN_ATTEMPTS, delays=LOGIN_DELAYS, sleep=time.sleep):
     """A logged-in client, or the last exception re-raised after `attempts`
     tries. Added 12 September 2026 after the 08:00 BST run harvested for six
     minutes, composed and rendered a card, then died at bsky.login() on a
@@ -69,9 +71,7 @@ def login_with_retry(client_cls, handle, password, attempts=LOGIN_ATTEMPTS, dela
     last = None
     for i in range(attempts):
         try:
-            client = client_cls()
-            client.login(handle, password)
-            return client
+            return connect()
         except Exception as e:  # noqa: BLE001 - see the docstring
             last = e
             if i < attempts - 1:
@@ -80,6 +80,13 @@ def login_with_retry(client_cls, handle, password, attempts=LOGIN_ATTEMPTS, dela
                       f'({i + 2} of {attempts}).', file=sys.stderr)
                 sleep(delay)
     raise last
+
+
+def bluesky_login():
+    """A logged-in client for this account: the saved session where it still
+    works, the Keychain password only when it does not."""
+    return login_with_retry(lambda: bsky_session.login(
+        HANDLE, lambda: keychain_password(HANDLE, KEYCHAIN_SERVICE), SESSION_FILE, retries=1))
 
 
 def write_json_atomic(path, data, **dumps_kwargs):
@@ -224,10 +231,8 @@ def main():
         print('(dry run — state file untouched)')
         return
 
-    password = keychain_password(HANDLE, KEYCHAIN_SERVICE)
-
-    from atproto import Client, client_utils, models
-    bsky = login_with_retry(Client, HANDLE, password)
+    from atproto import client_utils, models
+    bsky = bluesky_login()
 
     posted_uri = None
     if not fallback:

@@ -21,3 +21,6 @@ data/lfb_incidents.json
 data/lfb_incidents.tmp
 data/bfi_exhibition.json
 data/bfi_exhibition.json.tmp
+
+# Saved Bluesky session: live tokens (bsky_session.py)
+.bsky_session*

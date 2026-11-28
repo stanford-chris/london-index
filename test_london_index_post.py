@@ -90,22 +90,23 @@ class LoginRetry(unittest.TestCase):
 
         class Flaky:
             n = 0
-            def login(self, handle, password):
+            def connect(self):
                 Flaky.n += 1
                 calls.append(Flaky.n)
                 if Flaky.n < 3:
                     raise TimeoutError('read timed out')
-        client = P.login_with_retry(Flaky, 'h', 'p', sleep=slept.append)
+                return self
+        client = P.login_with_retry(lambda: Flaky().connect(), sleep=slept.append)
         self.assertIsInstance(client, Flaky)
         self.assertEqual(calls, [1, 2, 3])
         self.assertEqual(slept, [15, 45])
 
     def test_gives_up_after_three_and_raises_the_last_error(self):
         class Bad:
-            def login(self, handle, password):
+            def connect(self):
                 raise ValueError('bad password')
         with self.assertRaises(ValueError):
-            P.login_with_retry(Bad, 'h', 'p', sleep=lambda s: None)
+            P.login_with_retry(lambda: Bad().connect(), sleep=lambda s: None)
 
 
 def _frozen_at(utc_instant):

@@ -48,10 +48,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-from atproto import Client, client_utils, models
+from atproto import client_utils, models
 
 from london_index_card import render_prose_card, curly
-from london_index_post import HANDLE, KEYCHAIN_SERVICE, keychain_password
+from london_index_post import HANDLE, bluesky_login
 
 # Same lesson as london_index_post/select's own guards: an unrecognised flag
 # would silently run LIVE (no flag at all means "post for real"), so refuse
@@ -256,9 +256,7 @@ def main():
         print('\n(dry run — rendered cards, not posting)')
         return
 
-    password = keychain_password(HANDLE, KEYCHAIN_SERVICE)
-    bsky = Client()
-    bsky.login(HANDLE, password)
+    bsky = bluesky_login()
 
     # Read this before posting: once the new root is pinned the old uri is
     # gone from the profile record, and with it the only pointer to what to

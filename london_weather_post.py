@@ -56,7 +56,7 @@ from zoneinfo import ZoneInfo
 
 import london_index_card as card
 from london_index_harvest import curl
-from london_index_post import HANDLE, KEYCHAIN_SERVICE, MAX_POST_CHARS, keychain_password
+from london_index_post import HANDLE, MAX_POST_CHARS, bluesky_login
 
 HERE = Path(__file__).parent
 # One JSONL line per posted card, mirroring card_history.jsonl's convention:
@@ -361,10 +361,8 @@ def main():
             print('\n(dry run — not posting)')
         return
 
-    password = keychain_password(HANDLE, KEYCHAIN_SERVICE)
-    from atproto import Client, client_utils, models
-    bsky = Client()
-    bsky.login(HANDLE, password)
+    from atproto import client_utils, models
+    bsky = bluesky_login()
 
     if not fallback:
         ar = models.AppBskyEmbedDefs.AspectRatio(width=size[0], height=size[1])
