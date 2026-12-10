@@ -92,13 +92,14 @@ Borough boundaries on the map are the Office for National Statistics' Local Auth
 - `london_index_methodology.py`: the pinned "about this account" thread.
 - `london_weather_post.py`: the daily forecast card.
 - `london_wxday_post.py`: yesterday's observed weather (Met Office Land Observations for High/Low, Environment Agency for Rain), not a forecast.
+- `bsky_session.py`: logs in to Bluesky by reusing a saved session, since password logins are limited per day; mails once if a login fails. Shared byte-identical copy.
 - `data/london_boroughs.geojson`: the borough outlines.
 - `test_*.py`: the tests, run by file (`python3 test_london_index_harvest.py`).
 - `SESSION_SUMMARY.md`: the working record, with the reasoning behind each decision and the dates they were made.
 
 ## Setup
 
-Credentials live in the macOS Keychain, never in this repository: the Bluesky app password, a long-lived `claude` token, a TfL subscription key, the Rail Data Marketplace consumer key, the Ticketmaster Discovery API key and the Met Office DataHub key. Each harvester falls back or refuses plainly when its key is missing. Posting is scheduled with launchd, four times a day at 8:00 a.m., 12:30 p.m., 5:30 p.m. and 8:30 p.m. London time.
+Credentials live in the macOS Keychain, never in this repository: the Bluesky app password, a long-lived `claude` token, a TfL subscription key, the Rail Data Marketplace consumer key, the Ticketmaster Discovery API key and the Met Office DataHub key. Each harvester falls back or refuses plainly when its key is missing. Posting is scheduled with launchd, four times a day at 8:00 a.m., 12:30 p.m., 5:30 p.m. and 8:30 p.m. London time in summer. The jobs are set in Seoul time, which has no daylight saving, so in winter each post goes out an hour earlier by London clocks.
 
 ## Licence
 
